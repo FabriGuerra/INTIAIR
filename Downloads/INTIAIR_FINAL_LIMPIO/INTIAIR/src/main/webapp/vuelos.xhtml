@@ -1,0 +1,132 @@
+
+<ui:composition template="/WEB-INF/templates/sitio.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns:ia="http://intiair.com/jsf">
+<ui:param name="titulo" value="#{msg['vuelos.titulo']}"/>
+<ui:param name="activo" value="vuelos"/>
+
+<ui:define name="metadata">
+    
+    <f:metadata>
+        <f:viewParam name="origen" value="#{busquedaVuelos.origen}"/>
+        <f:viewParam name="destino" value="#{busquedaVuelos.destino}"/>
+        <f:viewParam name="fecha" value="#{busquedaVuelos.fecha}" converter="fechaConverter">
+            <f:validator validatorId="fechaFutura"/>
+        </f:viewParam>
+        <f:viewAction action="#{busquedaVuelos.iniciar}"/>
+    </f:metadata>
+</ui:define>
+
+<ui:define name="contenido">
+<main class="page container">
+  <div class="page-head">
+    <div><h1>#{msg['vuelos.hola']}, #{sessionScope.usuario.nombre}</h1><p>#{msg['vuelos.subtitulo']}</p></div>
+    <a class="btn btn-outline" href="#{request.contextPath}/pasajero/historial"><svg class="i"><use href="#i-ticket"/></svg>#{msg['vuelos.misViajes']}</a>
+  </div>
+
+  <h:form id="busqueda" prependId="false">
+    <ia:csrf/>
+    <div class="card filters">
+      <div>
+        <h:outputLabel for="origen" value="#{msg['vuelos.origen']}"/>
+        <h:selectOneMenu id="origen" value="#{busquedaVuelos.origen}">
+          <f:selectItem itemValue="" itemLabel="#{msg['vuelos.todos']}"/>
+          <f:selectItems value="#{busquedaVuelos.ciudades}"/>
+        </h:selectOneMenu>
+      </div>
+      <div>
+        <h:outputLabel for="destino" value="#{msg['vuelos.destino']}"/>
+        <h:selectOneMenu id="destino" value="#{busquedaVuelos.destino}">
+          <f:selectItem itemValue="" itemLabel="#{msg['vuelos.todos']}"/>
+          <f:selectItems value="#{busquedaVuelos.ciudades}"/>
+        </h:selectOneMenu>
+      </div>
+      <div>
+        <h:outputLabel for="fecha" value="#{msg['vuelos.fecha']}"/>
+        <h:inputText id="fecha" value="#{busquedaVuelos.fecha}" converter="fechaConverter"
+                     p:type="date" p:min="#{busquedaVuelos.hoy}">
+          <f:validator validatorId="fechaFutura"/>
+        </h:inputText>
+      </div>
+      <h:commandButton value="#{msg['vuelos.buscar']}" action="#{busquedaVuelos.buscar}" styleClass="btn btn-gold"/>
+      <h:link outcome="buscar" value="#{msg['vuelos.limpiar']}" styleClass="btn btn-ghost"/>
+    </div>
+
+    <h:messages styleClass="list-unstyled mb-0" errorClass="alert alert-error" infoClass="alert alert-info"/>
+
+    <p class="muted">
+      <h:outputFormat value="#{msg['vuelos.encontrados']}"><f:param value="#{busquedaVuelos.vuelos.size()}"/></h:outputFormat>
+    </p>
+
+    <h:panelGroup layout="block" styleClass="table-wrap table-responsive" rendered="#{not empty busquedaVuelos.vuelos}">
+      <h:dataTable value="#{busquedaVuelos.paginaActual}" var="v" styleClass="table table-hover align-middle">
+        <h:column>
+          <f:facet name="header">#{msg['col.vuelo']}</f:facet>
+          <b>#{v.codigo}</b><div class="small-text muted">#{v.modelo}</div>
+        </h:column>
+        <h:column>
+          <f:facet name="header">#{msg['col.ruta']}</f:facet>
+          <b>#{ia:iata(v.origen)} → #{ia:iata(v.destino)}</b><div class="small-text muted">#{v.origen} – #{v.destino}</div>
+        </h:column>
+        <h:column>
+          <f:facet name="header">
+            <h:commandButton value="#{msg['col.salida']}#{busquedaVuelos.flecha('salida')}"
+                             action="#{busquedaVuelos.ordenarPor('salida')}" style="all:unset;cursor:pointer"/>
+          </f:facet>
+          <b>#{ia:hora(v.salida)}</b> <span class="small-text muted">#{ia:dia(v.salida)}</span>
+          <div class="small-text muted">#{ia:duracion(v.duracionMin)}</div>
+        </h:column>
+        <h:column>
+          <f:facet name="header">
+            <h:commandButton value="#{msg['col.tarifa']}#{busquedaVuelos.flecha('precio')}"
+                             action="#{busquedaVuelos.ordenarPor('precio')}" style="all:unset;cursor:pointer"/>
+          </f:facet>
+          <b>S/ #{ia:money(v.precio)}</b>
+          <div class="small-text #{v.pocosAsientos or v.asientos == 0 ? 'text-danger' : 'muted'}">
+            <h:outputFormat value="#{msg['vuelos.asientos']}"><f:param value="#{v.asientos}"/></h:outputFormat>
+          </div>
+        </h:column>
+        <h:column>
+          <f:facet name="header">#{msg['col.estado']}</f:facet>
+          <ia:estado valor="#{v.estadoVisible}"/>
+        </h:column>
+        <h:column>
+          <div class="d-flex gap-2 justify-content-end">
+            <h:link outcome="detalle" value="#{msg['vuelos.verDetalle']}" styleClass="btn btn-ghost btn-sm">
+              <f:param name="id" value="#{v.id}"/>
+            </h:link>
+            <h:outputLink value="#{request.contextPath}/asientos" styleClass="btn btn-gold btn-sm" rendered="#{v.vendible}">
+              <f:param name="vuelo" value="#{v.id}"/>#{msg['vuelos.reservar']}
+            </h:outputLink>
+          </div>
+        </h:column>
+      </h:dataTable>
+    </h:panelGroup>
+
+    <h:panelGroup layout="block" styleClass="d-flex justify-content-between align-items-center mt"
+                  rendered="#{busquedaVuelos.totalPaginas gt 1}">
+      <h:commandButton value="#{msg['tabla.anterior']}" action="#{busquedaVuelos.anterior}"
+                       styleClass="btn btn-ghost btn-sm w-auto" disabled="#{busquedaVuelos.primera}"/>
+      <span class="muted small-text">
+        <h:outputFormat value="#{msg['tabla.pagina']}">
+          <f:param value="#{busquedaVuelos.pagina}"/><f:param value="#{busquedaVuelos.totalPaginas}"/>
+        </h:outputFormat>
+      </span>
+      <h:commandButton value="#{msg['tabla.siguiente']}" action="#{busquedaVuelos.siguiente}"
+                       styleClass="btn btn-ghost btn-sm w-auto" disabled="#{busquedaVuelos.ultima}"/>
+    </h:panelGroup>
+  </h:form>
+
+  <ui:fragment rendered="#{empty busquedaVuelos.vuelos}">
+    <div class="card empty"><svg class="i"><use href="#i-plane"/></svg>
+      <h3>#{msg['vuelos.sinResultados']}</h3><p>#{msg['vuelos.sinResultadosAyuda']}</p>
+      <h:link outcome="buscar" value="#{msg['vuelos.verTodos']}" styleClass="btn btn-outline"/>
+    </div>
+  </ui:fragment>
+</main>
+</ui:define>
+</ui:composition>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<facelet-taglib xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-facelettaglibrary_2_2.xsd"
+                version="2.2">
+    <namespace>http://intiair.com/jsf</namespace>
+
+    <tag>
+        <tag-name>csrf</tag-name>
+        <source>tags-jsf/csrf.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>estado</tag-name>
+        <source>tags-jsf/estado.xhtml</source>
+        <attribute><name>valor</name><required>true</required></attribute>
+    </tag>
+
+    <function>
+        <function-name>money</function-name>
+        <function-class>com.intiair.util.Fmt</function-class>
+        <function-signature>java.lang.String money(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <function-name>dia</function-name>
+        <function-class>com.intiair.util.Fmt</function-class>
+        <function-signature>java.lang.String dia(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <function-name>hora</function-name>
+        <function-class>com.intiair.util.Fmt</function-class>
+        <function-signature>java.lang.String hora(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <function-name>duracion</function-name>
+        <function-class>com.intiair.util.Fmt</function-class>
+        <function-signature>java.lang.String duracion(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <function-name>iata</function-name>
+        <function-class>com.intiair.util.Fmt</function-class>
+        <function-signature>java.lang.String iata(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <function-name>iniciales</function-name>
+        <function-class>com.intiair.util.Fmt</function-class>
+        <function-signature>java.lang.String iniciales(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <function-name>badge</function-name>
+        <function-class>com.intiair.util.Fmt</function-class>
+        <function-signature>java.lang.String badge(java.lang.String)</function-signature>
+    </function>
+</facelet-taglib>

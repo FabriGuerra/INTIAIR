@@ -1,0 +1,10 @@
+INTIAIR_DB_URL=jdbc:mysql://localhost:3306/intiair_final?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=America/Lima
+INTIAIR_DB_USER=intiair_user
+INTIAIR_DB_PASSWORD=
+INTIAIR_GOOGLE_CLIENT_ID=
+INTIAIR_SMTP_HOST=smtp.gmail.com
+INTIAIR_SMTP_PORT=465
+INTIAIR_SMTP_SEGURIDAD=ssl
+INTIAIR_SMTP_USER=
+INTIAIR_SMTP_PASSWORD=
+INTIAIR_SMTP_FROM=

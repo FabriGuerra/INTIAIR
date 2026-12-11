@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:ia="http://intiair.com/jsf"
+      lang="es">
+<ui:insert name="metadata"/>
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="theme-color" content="#15005D"/>
+    <title>#{titulo} · INTI AIR</title>
+    <link rel="icon" href="#{request.contextPath}/img/logo.jpg"/>
+    <link rel="stylesheet" href="#{request.contextPath}/css/bootstrap-capa.css?v=2.1"/>
+    <link rel="stylesheet" href="#{request.contextPath}/css/app.css?v=2.1"/>
+</h:head>
+<h:body>
+<ui:include src="/WEB-INF/templates/iconos.xhtml"/>
+<ui:param name="u" value="#{sessionScope.usuario}"/>
+<ui:param name="ctx" value="#{request.contextPath}"/>
+
+<header class="topbar no-print"><div class="container">
+  <a class="brand" href="#{ctx}/"><span class="brand-mark"></span><span>INTI AIR<small>ANDEAN · AVIATION</small></span></a>
+  <button class="nav-toggle" type="button" data-nav="" aria-label="Menú"><svg class="i"><use href="#i-menu"/></svg></button>
+  <nav class="nav-links" id="navlinks">
+    <ui:fragment rendered="#{not empty u}">
+      <a class="#{activo eq 'vuelos' ? 'active' : ''}" href="#{ctx}/vuelos"><svg class="i"><use href="#i-plane"/></svg>Vuelos</a>
+      <a href="#{ctx}/pasajero/historial"><svg class="i"><use href="#i-ticket"/></svg>Mis viajes</a>
+      <a href="#{ctx}/estado-vuelos"><svg class="i"><use href="#i-clock"/></svg>Estado</a>
+      <ui:fragment rendered="#{u.admin}"><a href="#{ctx}/admin/panel"><svg class="i"><use href="#i-dash"/></svg>Administración</a></ui:fragment>
+      <a class="user-chip" href="#{ctx}/pasajero/perfil">
+        <ui:fragment rendered="#{u.tieneFoto}"><img class="avatar" src="#{ctx}/foto?id=#{u.id}&amp;v=#{u.fotoVer}" alt=""/></ui:fragment>
+        <ui:fragment rendered="#{not u.tieneFoto}"><span class="avatar">#{ia:iniciales(u.nombre)}</span></ui:fragment>
+        <span class="user-name">#{u.nombre}</span></a>
+      <a href="#{ctx}/logout" title="Cerrar sesión"><svg class="i"><use href="#i-logout"/></svg></a>
+    </ui:fragment>
+    <ui:fragment rendered="#{empty u}">
+      <a href="#{ctx}/#destinos">Destinos</a>
+      <a href="#{ctx}/estado-vuelos">Estado de vuelos</a>
+      <a href="#{ctx}/login">Iniciar sesión</a>
+      <a class="btn btn-gold btn-sm" href="#{ctx}/registro">Crear cuenta</a>
+    </ui:fragment>
+  </nav>
+</div></header>
+
+<ui:insert name="contenido"/>
+
+<footer class="footer no-print"><div class="container">
+  <div class="cols">
+    <div><a class="brand" href="#{ctx}/" style="color:#fff"><span class="brand-mark" style="background-color:#fff;border-radius:10px"></span>INTI AIR</a>
+      <p style="margin-top:1rem;max-width:340px">Conectamos el Perú y Sudamérica con vuelos puntuales, reserva en minutos y embarque digital.</p></div>
+    <div><h4>Pasajeros</h4><a href="#{ctx}/vuelos">Buscar vuelos</a><a href="#{ctx}/estado-vuelos">Estado de vuelos</a><a href="#{ctx}/pasajero/historial">Mis viajes</a><a href="#{ctx}/registro">Crear cuenta</a></div>
+    <div><h4>Información</h4><span class="fl">Check-in online desde 48 h antes</span><span class="fl">Cambios y cancelaciones hasta 2 h antes</span></div>
+  </div>
+  <div class="copy">© INTI AIR · Todos los derechos reservados</div>
+</div></footer>
+
+<script src="#{ctx}/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="#{ctx}/js/bootstrap-init.js?v=2.1"></script>
+<script src="#{ctx}/js/app.js?v=2.0"></script>
+</h:body>
+</html>

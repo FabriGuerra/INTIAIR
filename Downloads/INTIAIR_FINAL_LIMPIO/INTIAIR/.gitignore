@@ -1,0 +1,5 @@
+target/
+nbproject/private/
+*.class
+.DS_Store
+intiair.properties

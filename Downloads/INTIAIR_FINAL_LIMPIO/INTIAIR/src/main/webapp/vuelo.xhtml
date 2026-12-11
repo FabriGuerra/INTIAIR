@@ -1,0 +1,76 @@
+
+<ui:composition template="/WEB-INF/templates/sitio.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:ia="http://intiair.com/jsf">
+<ui:param name="titulo" value="#{msg['detalle.titulo']} #{detalleVuelo.vuelo.codigo}"/>
+<ui:param name="activo" value="vuelos"/>
+
+<ui:define name="metadata">
+    <f:metadata>
+        <f:viewParam name="id" value="#{detalleVuelo.id}"/>
+        <f:viewAction action="#{detalleVuelo.cargar}"/>
+    </f:metadata>
+</ui:define>
+
+<ui:define name="contenido">
+<main class="page container">
+  <h:messages styleClass="list-unstyled mt-4 mb-0" errorClass="alert alert-error"/>
+
+  <ui:fragment rendered="#{detalleVuelo.vuelo != null}">
+  <ui:param name="v" value="#{detalleVuelo.vuelo}"/>
+  <div class="page-head">
+    <div>
+      <h1>#{msg['detalle.titulo']} #{v.codigo} <ia:estado valor="#{v.estadoVisible}"/></h1>
+      <p>#{v.origen} (#{ia:iata(v.origen)}) → #{v.destino} (#{ia:iata(v.destino)}) · #{ia:dia(v.salida)}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <h:link outcome="buscar" styleClass="btn btn-ghost"><svg class="i"><use href="#i-back"/></svg>#{msg['detalle.volver']}</h:link>
+      <h:outputLink value="#{request.contextPath}/asientos" styleClass="btn btn-gold" rendered="#{v.vendible}">
+        <f:param name="vuelo" value="#{v.id}"/>#{msg['detalle.reservar']} <svg class="i"><use href="#i-arrow"/></svg>
+      </h:outputLink>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>#{msg['detalle.operacion']}</h3>
+      <div class="route mt">
+        <div class="pt"><b>#{ia:hora(v.salida)}</b><span>#{v.origen} · #{ia:iata(v.origen)}</span></div>
+        <div class="line"><svg class="i"><use href="#i-plane"/></svg>#{ia:duracion(v.duracionMin)}</div>
+        <div class="pt end"><b>#{ia:hora(v.llegada)}</b><span>#{v.destino} · #{ia:iata(v.destino)}</span></div>
+      </div>
+      <div class="bp-grid mt">
+        <div><span class="bp-label">#{msg['detalle.embarque']}</span><span class="bp-value">#{ia:hora(v.embarque)}</span></div>
+        <div><span class="bp-label">#{msg['detalle.puerta']}</span><span class="bp-value">#{empty v.puerta ? '—' : v.puerta}</span></div>
+        <div><span class="bp-label">#{msg['detalle.terminal']}</span><span class="bp-value">#{empty v.terminal ? '—' : v.terminal}</span></div>
+        <div><span class="bp-label">#{msg['detalle.aeronave']}</span><span class="bp-value">#{v.modelo}</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>#{msg['detalle.cabina']}</h3>
+      <div class="table-wrap table-responsive mt">
+        <h:dataTable value="#{detalleVuelo.cabina}" var="c" styleClass="table align-middle">
+          <h:column>
+            <f:facet name="header">#{msg['detalle.clase']}</f:facet>
+            <b>#{c.clase}</b>
+          </h:column>
+          <h:column>
+            <f:facet name="header">#{msg['col.tarifa']}</f:facet>
+            S/ #{ia:money(c.precio)}
+          </h:column>
+          <h:column>
+            <f:facet name="header">#{msg['detalle.libres']}</f:facet>
+            #{c.libres} / #{c.total}
+          </h:column>
+        </h:dataTable>
+      </div>
+    </div>
+  </div>
+  </ui:fragment>
+</main>
+</ui:define>
+</ui:composition>
